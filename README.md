@@ -2,7 +2,7 @@
 
 A browser-based password strength checker. Type a password and Keystone scores its length, character variety, and common weaknesses, then shows a strength level, specific suggestions, and an entropy estimate. Everything runs locally — nothing typed into it is ever sent or stored anywhere.
 
-**Live demo:** https://claude.ai/artifact/BmmaZMZFLvzLzVySGJgxzp
+**Live demo:** https://keystone-password-checker.netlify.app
 
 **Author:** Yash, S.E. Electronics & Telecommunication, Shree L. R. Tiwari College of Engineering
 
