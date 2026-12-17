@@ -4,276 +4,375 @@
 <meta charset="UTF-8">
 <title>Keystone — Password Strength Checker</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<meta name="description" content="A local educational password-strength checker. Passwords are analyzed in the browser.">
 <style>
-:root{--bg:#171512;--card:#1F1C18;--card2:#262220;--line:#38332D;--text:#EDE7DD;--sub:#A69C8D;--gold:#C9A24B;
---vweak:#C4514A;--weak:#D1803F;--med:#C9A24B;--strong:#6E9B6F;--vstrong:#4F8F77;
---serif:'Source Serif 4',Georgia,serif;--sans:'Inter',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;color-scheme:dark}
+:root{
+  --bg:#171512;--card:#1F1C18;--card2:#262220;--line:#38332D;--text:#EDE7DD;--sub:#A69C8D;--gold:#C9A24B;
+  --vweak:#C4514A;--weak:#D1803F;--med:#C9A24B;--strong:#6E9B6F;--vstrong:#4F8F77;
+  --serif:Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;color-scheme:dark
+}
 :root[data-theme="light"]{--bg:#F3EEE3;--card:#FFFDF8;--card2:#F7F1E5;--line:#DED4C2;--text:#241F19;--sub:#6B6155;color-scheme:light}
-*{box-sizing:border-box}html,body{min-height:100%}
+*{box-sizing:border-box}
+html,body{min-height:100%}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-header{display:flex;justify-content:space-between;align-items:center;max-width:620px;margin:0 auto;padding:22px 20px 6px}
-.brand h1{font-family:var(--serif);font-size:22px;margin:0;font-weight:700}
-.brand .tag{font-size:12.5px;color:var(--sub)}
-.btn{font:600 13px var(--sans);border:1px solid var(--line);background:var(--card2);color:var(--text);padding:8px 13px;border-radius:7px;cursor:pointer}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:680px;margin:0 auto;padding:22px 18px 6px}
+.brand h1{font-family:var(--serif);font-size:24px;margin:0}
+.brand .tag{font-size:12px;color:var(--sub);line-height:1.5}
+main{max-width:680px;margin:0 auto;padding:10px 18px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:15px}
+.btn{font:600 13px var(--sans);border:1px solid var(--line);background:var(--card2);color:var(--text);padding:9px 12px;border-radius:8px;cursor:pointer}
 .btn:hover{border-color:var(--gold)}
 .btn:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-main{max-width:620px;margin:0 auto;padding:10px 20px 50px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:16px}
 .inputrow{display:flex;gap:8px}
-#pw,#uname{flex:1;min-width:0;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:12px;font:15px var(--mono)}
+#pw,#uname{width:100%;min-width:0;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:12px;font:15px var(--mono)}
 #uname{font-family:var(--sans);font-size:14px;margin-top:10px}
-label{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--sub);margin-bottom:6px}
-.notice{font-size:11.5px;color:var(--sub);line-height:1.5;margin-top:10px}
+label,.sect-h{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--sub);margin-bottom:7px}
+.notice{font-size:11.5px;color:var(--sub);line-height:1.55;margin-top:10px}
+.rowgap{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .meter{margin-top:18px}
 .bar{display:flex;gap:5px;height:9px}
 .seg{flex:1;border-radius:4px;background:var(--line)}
 .seg.on{background:var(--c)}
-.levelrow{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px}
+.levelrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:10px}
 .level{font-family:var(--serif);font-size:19px;font-weight:700}
 .score{font:13px var(--mono);color:var(--sub)}
-.checks{margin-top:18px;display:flex;flex-direction:column;gap:8px}
-.chk{display:flex;gap:9px;align-items:flex-start;font-size:13.5px}
+.checks{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.chk{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.45}
 .dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:none}
-.dot.pass{background:var(--strong)}.dot.fail{background:var(--vweak)}
-.sect-h{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--sub);margin:0 0 10px}
-.sugg{display:flex;flex-direction:column;gap:7px;margin-top:4px}
-.sugg li{font-size:13.5px;line-height:1.5}
+.dot.pass{background:var(--strong)}.dot.fail{background:var(--vweak)}.dot.neutral{background:var(--sub)}
+.sugg{display:flex;flex-direction:column;gap:7px;margin:4px 0 0;padding-left:19px}
+.sugg li{font-size:13px;line-height:1.5}
 .ent{display:flex;gap:18px;flex-wrap:wrap;margin-top:4px}
-.ent div{font-size:13px}
-.ent b{font-family:var(--mono);display:block;font-size:15px;margin-top:2px}
+.ent div{font-size:12px;color:var(--sub)}
+.ent b{font-family:var(--mono);display:block;font-size:15px;color:var(--text);margin-top:3px}
 .genrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.footerbox{font-size:11.5px;color:var(--sub);line-height:1.6;margin-top:10px;text-align:center}
-.rowgap{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.footerbox{font-size:11.5px;color:var(--sub);line-height:1.6;margin-top:16px;text-align:center}
+.status{font-size:12px;color:var(--sub);margin-top:9px;min-height:18px}
+@media(max-width:420px){header{padding-left:14px;padding-right:14px}main{padding-left:14px;padding-right:14px}.card{padding:15px}.brand h1{font-size:21px}.brand .tag{max-width:240px}}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><h1>Keystone</h1><div class="tag">Password strength checker — runs locally in your browser</div></div>
-  <button class="btn" id="themeBtn" type="button" aria-label="Toggle theme">Theme</button>
+  <div class="brand"><h1>Keystone</h1><div class="tag">Password strength checker — analysis runs locally in your browser</div></div>
+  <button class="btn" id="themeBtn" type="button" aria-label="Toggle colour theme">Light theme</button>
 </header>
+
 <main>
-  <div class="card">
-    <div class="rowgap"><label for="pw" style="margin-bottom:0">Password to check</label><button class="btn" id="toggleBtn" type="button" style="padding:5px 10px;font-size:12px">Show</button></div>
-    <div class="inputrow"><input id="pw" type="password" autocomplete="off" spellcheck="false" placeholder="Type a password here…" aria-label="Password to check"></div>
+  <section class="card" aria-labelledby="inputHeading">
+    <div class="rowgap"><label id="inputHeading" for="pw" style="margin-bottom:0">Password to check</label><button class="btn" id="toggleBtn" type="button" aria-pressed="false">Show</button></div>
+    <div class="inputrow"><input id="pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type a password here…" aria-label="Password to check"></div>
     <label for="uname" style="margin-top:12px">Username or name (optional — checked for reuse)</label>
-    <input id="uname" type="text" autocomplete="off" placeholder="e.g. yash">
-    <div class="notice">⚠️ Do not enter a real password into any tool you don't trust. Keystone never sends or stores what you type — everything is calculated on this device.</div>
-
+    <input id="uname" type="text" autocomplete="off" placeholder="e.g. username">
+    <div class="notice">⚠️ For safety, do not enter a password that you currently use. Keystone does not intentionally send or store the password. Analysis and generation happen in this browser tab. This page uses no password-checking server.</div>
     <div class="meter">
-      <div class="bar" id="bar"></div>
-      <div class="levelrow"><span class="level" id="levelLabel">Enter a password</span><span class="score" id="scoreLabel"></span></div>
+      <div class="bar" id="bar" role="meter" aria-label="Password strength" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+      <div class="levelrow"><span class="level" id="levelLabel" aria-live="polite">Enter a password</span><span class="score" id="scoreLabel"></span></div>
     </div>
-
     <div class="genrow">
       <button class="btn" id="genPassBtn" type="button">Generate strong password</button>
       <button class="btn" id="genPhraseBtn" type="button">Generate passphrase</button>
     </div>
-  </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </section>
 
-  <div class="card">
-    <div class="sect-h">Rule checklist</div>
+  <section class="card">
+    <h2 class="sect-h">Rule checklist</h2>
     <div class="checks" id="checks"></div>
-  </div>
+  </section>
 
-  <div class="card">
-    <div class="sect-h">Suggestions</div>
-    <ul class="sugg" id="sugg" style="margin:0;padding-left:18px"></ul>
-  </div>
+  <section class="card">
+    <h2 class="sect-h">Suggestions</h2>
+    <ul class="sugg" id="sugg"></ul>
+  </section>
 
-  <div class="card">
-    <div class="sect-h">Estimated entropy (informational only)</div>
+  <section class="card">
+    <h2 class="sect-h">Theoretical entropy (informational only)</h2>
     <div class="ent">
-      <div>Entropy<b id="entBits">—</b></div>
-      <div>Charset size<b id="entCharset">—</b></div>
-      <div>Rough offline crack time<b id="entTime">—</b></div>
+      <div>Upper-bound estimate<b id="entBits">—</b></div>
+      <div>Detected character pool<b id="entCharset">—</b></div>
     </div>
-    <div class="notice">These are rough order-of-magnitude estimates assuming an attacker already has the password hash and guesses offline at a fixed rate. They say nothing about whether this exact password has leaked, and they are not a guarantee of safety.</div>
-  </div>
+    <div class="notice">This is only a mathematical upper-bound estimate based on character-set size and length. Real passwords are rarely uniformly random, so actual guess resistance may be much lower. Keystone does not estimate a reliable crack time and cannot determine whether a password has appeared in a data breach.</div>
+  </section>
 
-  <div class="footerbox">Keystone checks patterns only — it cannot know if a password has appeared in a real data breach, and it does not protect against phishing, malware, or reusing the same password elsewhere. See <code>docs/limitations.md</code> in the repository for the full list.</div>
+  <div class="footerbox">Keystone is an educational checker, not a guarantee of account security. It cannot detect every weak pattern, leaked password, phishing attempt or malware infection. Use a unique password for every account, a reputable password manager and multi-factor authentication.</div>
 </main>
 
 <script>
 (function(){
 "use strict";
-var $=function(id){return document.getElementById(id)};
-var COMMON=["123456","password","123456789","12345678","12345","qwerty","abc123","password1","111111","123123",
-"admin","letmein","welcome","monkey","login","princess","dragon","football","baseball","master","superman","trustno1",
-"iloveyou","sunshine","shadow","michael","jennifer","ashley","qazwsx","passw0rd","welcome1","password123","hunter2",
-"whatever","starwars","access","flower","hottie","loveme","jordan","harley","ranger","buster","soccer","hockey",
-"killer","george","charlie","andrew","michelle","liverpool","jessica","amanda","daniel","freedom","computer",
-"internet","service","orange","banana","chicken","cookie","summer","winter","taylor","mustang","thomas","robert"];
-var KB_ROWS=["qwertyuiop","asdfghjkl","zxcvbnm","1234567890","qazwsx","wsxedc","edcrfv"];
-var SUB={"@":"a","4":"a","0":"o","1":"l","!":"i","3":"e","$":"s","5":"s","7":"t"};
-var WORDS=["pencil","river","cloud","seven","maple","copper","orbit","harbor","meadow","quartz","falcon","lantern",
-"velvet","granite","willow","ember","cobalt","thistle","marble","amber","cedar","driftwood","horizon","lumen",
-"canyon","juniper","sable","tundra","violet","wren","zephyr","basalt","coral","dune","fjord","glade"];
+var $ = function(id){ return document.getElementById(id); };
+
+var COMMON = [
+ "123456","123456789","12345678","12345","1234567","1234567890","qwerty","password","password1",
+ "abc123","111111","123123","admin","letmein","welcome","monkey","login","princess","dragon",
+ "football","baseball","master","superman","trustno1","iloveyou","sunshine","shadow","michael",
+ "jennifer","ashley","qazwsx","passw0rd","welcome1","password123","hunter2","whatever","starwars",
+ "access","flower","hottie","loveme","jordan","harley","ranger","buster","soccer","hockey",
+ "killer","george","charlie","andrew","michelle","liverpool","jessica","amanda","daniel","freedom",
+ "computer","internet","service","orange","banana","chicken","cookie","summer","winter","taylor",
+ "mustang","thomas","robert"
+];
+
+var KB_ROWS = ["qwertyuiop","asdfghjkl","zxcvbnm","1234567890","qazwsx","wsxedc","edcrfv"];
+var SUB = {"@":"a","4":"a","0":"o","1":"l","!":"i","3":"e","$":"s","5":"s","7":"t"};
+
+/* A small built-in demo word list. Six words improve the search space,
+   but a larger, vetted word list is preferable for production use. */
+var WORDS = [
+ "acorn","amber","anchor","apple","apricot","arch","artist","atlas",
+ "autumn","badger","bamboo","basalt","beacon","birch","bison","bluejay",
+ "breeze","brook","cactus","candle"," canyon","cedar","cello","cinder",
+ "citron","clover","cobalt","comet","coral","cricket","crystal","cypress",
+ "daisy","delta","desert","dolphin","drizzle","eagle","earth","echo",
+ "elm","ember","falcon","fern","fjord","flannel","forest","fossil",
+ "galaxy","garden","ginger","glacier","glade","granite","harbor","hazel",
+ "heron","honey","horizon","igloo","indigo","island","ivory","jasmine",
+ "jigsaw","juniper","kettle","kiwi","lantern","lavender","lemon","lilac",
+ "lotus","maple","marble","meadow","meteor","mint","monsoon","mosaic",
+ "mountain","nectar","nickel","noodle","oasis","ocean","olive","onyx",
+ "orbit","orchid","otter","paper","pebble","pepper","phoenix","piano",
+ "pine","planet","plum","pocket","prairie","quartz","rabbit","raven",
+ "reef","ribbon","river","robin","saffron","sailor","sandal","sapphire",
+ "saturn","scarlet","seaglass","shadow","silver","spruce","squirrel","star",
+ "stone","summit","sunset","tangerine","thistle","thunder","timber","topaz",
+ "tulip","tundra","velvet","violet","walnut","willow","window","winter",
+ "wren","yellow","zephyr","zinnia"
+].map(function(w){return w.trim();});
 
 function normalize(pw){
-  var low=pw.toLowerCase(),subbed='';
-  for(var i=0;i<low.length;i++) subbed+=(SUB[low[i]]||low[i]);
-  return subbed.replace(/[^a-z0-9]/g,'');
+  var low = pw.toLowerCase(), out = "";
+  for(var i=0;i<low.length;i++) out += (SUB[low[i]] || low[i]);
+  return out.replace(/[^a-z0-9]/g,"");
 }
-function hasRepeat(pw){return /(.)\1{2,}/.test(pw)}
+function hasRepeat(pw){ return /(.)\1{2,}/u.test(pw); }
+
 function hasSequence(pw){
-  var low=pw.toLowerCase(),fwd="abcdefghijklmnopqrstuvwxyz0123456789",bwd=fwd.split('').reverse().join('');
-  for(var i=0;i<=low.length-4;i++){
-    var chunk=low.slice(i,i+4);
-    if(fwd.indexOf(chunk)>=0||bwd.indexOf(chunk)>=0) return true;
+  var low = pw.toLowerCase();
+  var sequences = [
+    "abcdefghijklmnopqrstuvwxyz","0123456789",
+    "zyxwvutsrqponmlkjihgfedcba","9876543210"
+  ];
+  for(var s=0;s<sequences.length;s++){
+    for(var i=0;i<=sequences[s].length-4;i++){
+      if(low.indexOf(sequences[s].slice(i,i+4)) !== -1) return true;
+    }
   }
-  return false;
+  /* Also catch repeated short blocks such as abcabc or 121212. */
+  return /(.{2,3})\1{1,}/u.test(pw);
 }
+
 function hasKeyboardPattern(pw){
-  var low=pw.toLowerCase();
+  var low = pw.toLowerCase();
   for(var r=0;r<KB_ROWS.length;r++){
-    var row=KB_ROWS[r],rev=row.split('').reverse().join('');
+    var row = KB_ROWS[r], rev = row.split("").reverse().join("");
     for(var i=0;i<=row.length-4;i++){
-      var f=row.slice(i,i+4);
-      if(low.indexOf(f)>=0) return true;
+      if(low.indexOf(row.slice(i,i+4)) !== -1) return true;
     }
     for(var j=0;j<=rev.length-4;j++){
-      var b=rev.slice(j,j+4);
-      if(low.indexOf(b)>=0) return true;
+      if(low.indexOf(rev.slice(j,j+4)) !== -1) return true;
     }
   }
   return false;
 }
+
 function charsetSize(pw){
-  var size=0;
-  if(/[a-z]/.test(pw))size+=26;
-  if(/[A-Z]/.test(pw))size+=26;
-  if(/[0-9]/.test(pw))size+=10;
-  if(/[^a-zA-Z0-9]/.test(pw))size+=32;
-  return size||1;
+  var size = 0;
+  if(/[a-z]/.test(pw)) size += 26;
+  if(/[A-Z]/.test(pw)) size += 26;
+  if(/[0-9]/.test(pw)) size += 10;
+  if(/[^a-zA-Z0-9]/.test(pw)) size += 32;
+  return size || 1;
 }
-function fmtTime(seconds){
-  if(seconds<1)return 'instant';
-  var units=[['centuries',3153600000],['years',31536000],['days',86400],['hours',3600],['minutes',60],['seconds',1]];
-  for(var i=0;i<units.length;i++){
-    var v=seconds/units[i][1];
-    if(v>=1){var n=v>=100?Math.round(v).toLocaleString():v.toFixed(v>=10?0:1);return n+' '+units[i][0]}
+
+/* Exact normalized matches only: substring matches can create false positives. */
+function isCommonPassword(pw){
+  var n = normalize(pw);
+  return n.length > 0 && COMMON.some(function(c){ return n === normalize(c); });
+}
+
+function analyze(pw, uname){
+  var classes = 0;
+  if(/[a-z]/.test(pw)) classes++;
+  if(/[A-Z]/.test(pw)) classes++;
+  if(/[0-9]/.test(pw)) classes++;
+  if(/[^a-zA-Z0-9]/.test(pw)) classes++;
+
+  var isCommon = isCommonPassword(pw);
+  var repeated = hasRepeat(pw);
+  var sequence = hasSequence(pw);
+  var keyboard = hasKeyboardPattern(pw);
+  var cleanName = (uname || "").trim().toLowerCase();
+  var personal = cleanName.length >= 3 && pw.toLowerCase().indexOf(cleanName) !== -1;
+
+  /* Transparent heuristic score; it is not a validated crack-resistance measure. */
+  var lenPts = 0;
+  if(pw.length >= 8 && pw.length < 12) lenPts = 15;
+  else if(pw.length >= 12 && pw.length < 16) lenPts = 25;
+  else if(pw.length >= 16 && pw.length < 20) lenPts = 35;
+  else if(pw.length >= 20) lenPts = 40;
+
+  var score = lenPts + classes*8 + (personal ? 0 : 10);
+  if(repeated) score -= 20;
+  if(sequence) score -= 20;
+  if(keyboard) score -= 20;
+
+  score = Math.max(0, Math.min(100, score));
+
+  /* Guardrails prevent short/common/low-diversity passwords receiving high ratings. */
+  if(pw.length < 8) score = Math.min(score, 19);
+  else if(pw.length < 12) score = Math.min(score, 59);
+  var uniqueChars = pw.length ? new Set(pw.toLowerCase()).size : 0;
+  if(pw.length >= 8 && uniqueChars <= 2) score = Math.min(score, 15);
+  if(isCommon) score = Math.min(score, 10);
+
+  var level = null;
+  if(pw.length){
+    if(score < 20) level = "vweak";
+    else if(score < 40) level = "weak";
+    else if(score < 60) level = "med";
+    else if(score < 80) level = "strong";
+    else level = "vstrong";
   }
-  return '< 1 second';
+
+  /* This is explicitly an upper-bound model, not measured entropy. */
+  var cs = charsetSize(pw);
+  var bits = pw.length ? Math.round(pw.length * Math.log2(cs) * 10)/10 : 0;
+
+  return {
+    classes:classes,isCommon:isCommon,repeated:repeated,sequence:sequence,
+    keyboard:keyboard,personal:personal,lenOk:pw.length>=12,
+    score:score,level:level,bits:bits,charset:cs
+  };
 }
 
-function analyze(pw,uname){
-  var classes=0;
-  if(/[a-z]/.test(pw))classes++;
-  if(/[A-Z]/.test(pw))classes++;
-  if(/[0-9]/.test(pw))classes++;
-  if(/[^a-zA-Z0-9]/.test(pw))classes++;
-  var norm=normalize(pw);
-  var isCommon=pw.length>0 && COMMON.some(function(c){return norm===c || norm.indexOf(c)>=0 && c.length>=5});
-  var repeated=hasRepeat(pw);
-  var sequence=hasSequence(pw);
-  var keyboard=hasKeyboardPattern(pw);
-  var personal=uname && uname.trim().length>=3 && pw.toLowerCase().indexOf(uname.trim().toLowerCase())>=0;
+var LABEL = {vweak:"Very Weak",weak:"Weak",med:"Medium",strong:"Strong",vstrong:"Very Strong"};
+var COLOR = {vweak:"var(--vweak)",weak:"var(--weak)",med:"var(--med)",strong:"var(--strong)",vstrong:"var(--vstrong)"};
+var LEVEL_ORDER = ["vweak","weak","med","strong","vstrong"];
 
-  var lenPts= pw.length===0?0 : pw.length<8?0 : pw.length<12?10 : pw.length<16?20 : pw.length<20?35:45;
-  var varPts=classes*12;
-  var score=lenPts+varPts;
-  if(repeated)score-=15;
-  if(sequence)score-=15;
-  if(keyboard)score-=15;
-  if(personal)score-=20;
-  score=Math.max(0,Math.min(100,score));
-  var level;
-  if(pw.length===0){level=null}
-  else if(isCommon){level='vweak';score=Math.min(score,10)}
-  else if(pw.length<8){level='vweak'}
-  else if(score<20)level='vweak';
-  else if(score<40)level='weak';
-  else if(score<60)level='med';
-  else if(score<80)level='strong';
-  else level='vstrong';
-
-  var cs=charsetSize(pw),bits=pw.length? Math.round(pw.length*Math.log2(cs)*10)/10 : 0;
-  var guessesPerSec=1e10;
-  var seconds= pw.length? Math.pow(2,bits)/guessesPerSec/2 : 0;
-
-  return {pw:pw,classes:classes,isCommon:isCommon,repeated:repeated,sequence:sequence,keyboard:keyboard,personal:personal,
-    lenOk:pw.length>=12,score:score,level:level,bits:bits,charset:cs,seconds:seconds};
+function addCheck(parent, ok, text, empty){
+  var row = document.createElement("div"); row.className = "chk";
+  var dot = document.createElement("span");
+  dot.className = "dot " + (empty ? "neutral" : (ok ? "pass" : "fail"));
+  var label = document.createElement("span"); label.textContent = text;
+  row.appendChild(dot); row.appendChild(label); parent.appendChild(row);
 }
-
-var LABEL={vweak:'Very Weak',weak:'Weak',med:'Medium',strong:'Strong',vstrong:'Very Strong'};
-var COLOR={vweak:'var(--vweak)',weak:'var(--weak)',med:'var(--med)',strong:'var(--strong)',vstrong:'var(--vstrong)'};
-var LEVEL_ORDER=['vweak','weak','med','strong','vstrong'];
 
 function render(){
-  var pw=$('pw').value,uname=$('uname').value;
-  var r=analyze(pw,uname);
-  var bar=$('bar');bar.innerHTML='';
-  var filled= r.level? LEVEL_ORDER.indexOf(r.level)+1 : 0;
+  var pw = $("pw").value, uname = $("uname").value, r = analyze(pw,uname);
+  var bar = $("bar"); bar.textContent = "";
+  var filled = r.level ? LEVEL_ORDER.indexOf(r.level)+1 : 0;
   for(var i=0;i<5;i++){
-    var seg=document.createElement('div');seg.className='seg'+(i<filled?' on':'');
-    if(i<filled)seg.style.setProperty('--c',COLOR[r.level]);
+    var seg = document.createElement("div");
+    seg.className = "seg" + (i<filled ? " on" : "");
+    if(i<filled) seg.style.setProperty("--c",COLOR[r.level]);
     bar.appendChild(seg);
   }
-  $('levelLabel').textContent= r.level? LABEL[r.level] : 'Enter a password';
-  $('levelLabel').style.color= r.level? COLOR[r.level] : 'var(--text)';
-  $('scoreLabel').textContent= pw.length? 'Score: '+r.score+'/100' : '';
+  bar.setAttribute("aria-valuenow",String(r.score));
+  $("levelLabel").textContent = r.level ? LABEL[r.level] : "Enter a password";
+  $("levelLabel").style.color = r.level ? COLOR[r.level] : "var(--text)";
+  $("scoreLabel").textContent = pw.length ? "Score: "+r.score+"/100" : "";
 
-  var checks=$('checks');checks.innerHTML='';
-  var items=[
-    [r.lenOk,'At least 12 characters long'],
-    [r.classes>=3,'Uses 3 or more character types (lower, upper, number, symbol)'],
-    [!r.isCommon,'Not found on the common-password list'],
-    [!r.repeated,'No long runs of a repeated character'],
-    [!r.sequence,'No simple sequences like abcd or 1234'],
-    [!r.keyboard,'No keyboard patterns like qwerty'],
-    [!r.personal,'Does not contain the username/name entered']
-  ];
-  items.forEach(function(it){
-    var row=document.createElement('div');row.className='chk';
-    var dot=document.createElement('span');dot.className='dot '+(pw.length? (it[0]?'pass':'fail') : 'fail');
-    var txt=document.createElement('span');txt.textContent=it[1];
-    row.appendChild(dot);row.appendChild(txt);checks.appendChild(row);
-  });
+  var checks = $("checks"); checks.textContent = "";
+  var empty = !pw.length;
+  addCheck(checks,r.lenOk,"At least 12 characters long",empty);
+  addCheck(checks,r.classes>=3,"Uses 3 or more character types (lowercase, uppercase, number, symbol)",empty);
+  addCheck(checks,!r.isCommon,"Not an exact match for a password on the built-in common-password list",empty);
+  addCheck(checks,!r.repeated,"No run of 3 or more identical characters",empty);
+  addCheck(checks,!r.sequence,"No simple sequence or repeated short block",empty);
+  addCheck(checks,!r.keyboard,"No detected keyboard pattern such as qwerty",empty);
+  addCheck(checks,!r.personal,"Does not contain the username/name entered",empty);
 
-  var sugg=$('sugg');sugg.innerHTML='';
-  var tips=[];
-  if(!pw.length){tips.push('Type a password above to see suggestions.')}
-  else{
-    if(r.isCommon)tips.push('This password (or something very close to it) is on common password lists — avoid it entirely.');
-    if(!r.lenOk)tips.push('Use at least 12 characters; longer passwords are far harder to guess.');
-    if(r.classes<3)tips.push('Mix uppercase, lowercase, numbers and symbols.');
-    if(r.repeated)tips.push('Avoid repeating the same character many times in a row.');
-    if(r.sequence)tips.push('Avoid simple sequences such as "abcd" or "1234".');
-    if(r.keyboard)tips.push('Avoid keyboard patterns such as "qwerty" or "qazwsx".');
-    if(r.personal)tips.push("Don't include your username or name in your password.");
-    tips.push('Consider a long passphrase of several unrelated words instead of one complex word.');
-    tips.push('Use a different password for every account, ideally managed with a password manager.');
-    tips.push('Turn on two-factor authentication wherever it is offered — it protects you even if a password leaks.');
+  var sugg = $("sugg"); sugg.textContent = "";
+  var tips = [];
+  if(empty) tips.push("Type a test password above. Avoid entering a password you actually use.");
+  else {
+    if(r.isCommon) tips.push("This exactly matches an entry on the built-in common-password list. Choose a completely different password.");
+    if(!r.lenOk) tips.push("Use at least 12 characters; a longer, randomly generated password is generally preferable.");
+    if(r.classes<3) tips.push("Consider using a wider mix of character types, but do not rely on symbols alone to make a predictable password safe.");
+    if(r.repeated) tips.push("Avoid runs of the same character, such as aaa or 111.");
+    if(r.sequence) tips.push("Avoid predictable sequences or repeated blocks such as abcd, 1234 or abcabc.");
+    if(r.keyboard) tips.push("Avoid keyboard walks such as qwerty or qazwsx.");
+    if(r.personal) tips.push("Do not include your name or username.");
+    if(!tips.length) tips.push("No listed weakness was detected, but this does not prove the password is safe or unique.");
+    tips.push("Use a different password for every account and store it in a reputable password manager.");
+    tips.push("Enable multi-factor authentication wherever possible.");
   }
-  tips.forEach(function(t){var li=document.createElement('li');li.textContent=t;sugg.appendChild(li)});
-
-  $('entBits').textContent= pw.length? r.bits+' bits' : '—';
-  $('entCharset').textContent= pw.length? r.charset+' symbols' : '—';
-  $('entTime').textContent= pw.length? fmtTime(r.seconds) : '—';
+  tips.forEach(function(t){var li=document.createElement("li");li.textContent=t;sugg.appendChild(li);});
+  $("entBits").textContent = pw.length ? r.bits+" bits (upper-bound)" : "—";
+  $("entCharset").textContent = pw.length ? r.charset+" possible characters" : "—";
 }
 
-$('pw').addEventListener('input',render);
-$('uname').addEventListener('input',render);
-$('toggleBtn').addEventListener('click',function(){
-  var pw=$('pw');var show=pw.type==='password';pw.type=show?'text':'password';
-  this.textContent=show?'Hide':'Show';
+function randomInt(max){
+  if(!Number.isSafeInteger(max) || max<1 || max>4294967296) throw new Error("Invalid random range");
+  var range = 4294967296;
+  var limit = Math.floor(range/max)*max;
+  var values = new Uint32Array(1), x;
+  do { crypto.getRandomValues(values); x=values[0]; } while(x>=limit);
+  return x%max;
+}
+function secureShuffle(arr){
+  for(var i=arr.length-1;i>0;i--){
+    var j=randomInt(i+1), tmp=arr[i]; arr[i]=arr[j]; arr[j]=tmp;
+  }
+  return arr;
+}
+
+$("pw").addEventListener("input",render);
+$("uname").addEventListener("input",render);
+$("toggleBtn").addEventListener("click",function(){
+  var input=$("pw"), show=input.type==="password";
+  input.type=show?"text":"password";
+  this.textContent=show?"Hide":"Show";
+  this.setAttribute("aria-pressed",String(show));
 });
-$('themeBtn').addEventListener('click',function(){
-  var d=document.documentElement;d.dataset.theme=d.dataset.theme==='light'?'dark':'light';
+
+$("themeBtn").addEventListener("click",function(){
+  var root=document.documentElement;
+  var light=root.dataset.theme!=="light";
+  root.dataset.theme=light?"light":"dark";
+  this.textContent=light?"Dark theme":"Light theme";
+  try{localStorage.setItem("keystone-theme",light?"light":"dark");}catch(e){}
 });
-function randInt(max){var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%max}
-$('genPassBtn').addEventListener('click',function(){
-  var chars="abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#%^&*-_+=";
-  var out='';for(var i=0;i<16;i++) out+=chars[randInt(chars.length)];
-  $('pw').type='text';$('toggleBtn').textContent='Hide';$('pw').value=out;render();
+
+$("genPassBtn").addEventListener("click",function(){
+  if(!window.crypto || !crypto.getRandomValues){
+    $("status").textContent="Secure random generation is unavailable in this browser.";
+    return;
+  }
+  var groups=["abcdefghijkmnopqrstuvwxyz","ABCDEFGHJKLMNPQRSTUVWXYZ","23456789","!@#$%^&*()-_=+"];
+  var chars=groups.join("");
+  var out=[];
+  for(var g=0;g<groups.length;g++) out.push(groups[g][randomInt(groups[g].length)]);
+  for(var i=out.length;i<20;i++) out.push(chars[randomInt(chars.length)]);
+  secureShuffle(out);
+  $("pw").value=out.join("");
+  $("pw").type="text";$("toggleBtn").textContent="Hide";$("toggleBtn").setAttribute("aria-pressed","true");
+  $("status").textContent="A 20-character password was generated in this browser. Copy it to a password manager; it is not saved by Keystone.";
+  render();
 });
-$('genPhraseBtn').addEventListener('click',function(){
-  var picks=[];for(var i=0;i<4;i++) picks.push(WORDS[randInt(WORDS.length)]);
-  var out=picks.join('-')+'-'+(10+randInt(89));
-  $('pw').type='text';$('toggleBtn').textContent='Hide';$('pw').value=out;render();
+
+$("genPhraseBtn").addEventListener("click",function(){
+  if(!window.crypto || !crypto.getRandomValues){
+    $("status").textContent="Secure random generation is unavailable in this browser.";
+    return;
+  }
+  var picks=[];
+  for(var i=0;i<6;i++) picks.push(WORDS[randomInt(WORDS.length)]);
+  var out=picks.join("-");
+  $("pw").value=out;
+  $("pw").type="text";$("toggleBtn").textContent="Hide";$("toggleBtn").setAttribute("aria-pressed","true");
+  $("status").textContent="A six-word demo passphrase was generated locally. The built-in word list is limited; use a vetted larger list for production.";
+  render();
 });
+
+try{
+  var saved=localStorage.getItem("keystone-theme");
+  if(saved==="light" || saved==="dark"){
+    document.documentElement.dataset.theme=saved;
+    $("themeBtn").textContent=saved==="light"?"Dark theme":"Light theme";
+  }
+}catch(e){}
+
 render();
 })();
 </script>
