@@ -171,8 +171,8 @@ function analyze(pw,uname){
   var keyboard=hasKeyboardPattern(pw);
   var personal=uname && uname.trim().length>=3 && pw.toLowerCase().indexOf(uname.trim().toLowerCase())>=0;
 
-  var lenPts= pw.length===0?0 : pw.length<8?0 : pw.length<12?10 : pw.length<16?20:30;
-  var varPts=classes*10;
+  var lenPts= pw.length===0?0 : pw.length<8?0 : pw.length<12?10 : pw.length<16?20 : pw.length<20?35:45;
+  var varPts=classes*12;
   var score=lenPts+varPts;
   if(repeated)score-=15;
   if(sequence)score-=15;
@@ -182,6 +182,7 @@ function analyze(pw,uname){
   var level;
   if(pw.length===0){level=null}
   else if(isCommon){level='vweak';score=Math.min(score,10)}
+  else if(pw.length<8){level='vweak'}
   else if(score<20)level='vweak';
   else if(score<40)level='weak';
   else if(score<60)level='med';
@@ -277,4 +278,4 @@ render();
 })();
 </script>
 </body>
-  </html>
+</html>
